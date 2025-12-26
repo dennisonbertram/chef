@@ -168,6 +168,7 @@ export const ModelSelector = React.memo(function ModelSelector({
                   <Tooltip
                     tip="This model is recommended for most use cases. Other models may be more expensive or less accurate."
                     side="right"
+                    delayDuration={300}
                   >
                     <HandThumbUpIcon className="size-4 text-content-secondary" />
                   </Tooltip>
@@ -180,6 +181,7 @@ export const ModelSelector = React.memo(function ModelSelector({
                         : 'Your preferences require an API key to be set to use this model. You may change your preferences or set an API key.'
                     }
                     side="right"
+                    delayDuration={300}
                   >
                     <KeyIcon className="size-4 text-content-secondary" />
                   </Tooltip>

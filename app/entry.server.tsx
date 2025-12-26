@@ -94,6 +94,12 @@ export default async function handleRequest(
 
   responseHeaders.set('Content-Type', 'text/html');
 
+  // Content Security Policy
+  responseHeaders.set(
+    'Content-Security-Policy',
+    "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' 'wasm-unsafe-eval' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; connect-src 'self' https: wss:; frame-src 'self' https:;",
+  );
+
   // Any route that uses WebContainers needs these headers.
   // Routes showing iframes from other domains should't have them.
   if (!new URL(request.url).pathname.startsWith('/share/')) {

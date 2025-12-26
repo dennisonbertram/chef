@@ -27,17 +27,28 @@ export const get = query({
       throw CHAT_NOT_FOUND_ERROR;
     }
 
-    let subchats: Doc<"chatMessagesStorageState">[] = [];
-    for (let i = 0; i < chat.lastSubchatIndex + 1; i++) {
-      const subchat = await ctx.db
-        .query("chatMessagesStorageState")
-        .withIndex("byChatId", (q) => q.eq("chatId", chat._id).eq("subchatIndex", i))
-        .order("desc")
-        .first();
-      if (subchat === null) {
-        continue;
+    // Batch query all subchat storage states at once to avoid N+1 queries
+    const allStorageStates = await ctx.db
+      .query("chatMessagesStorageState")
+      .withIndex("byChatId", (q) => q.eq("chatId", chat._id))
+      .collect();
+
+    // Deduplicate by subchatIndex, keeping the latest for each
+    const latestBySubchat = new Map<number, Doc<"chatMessagesStorageState">>();
+    for (const state of allStorageStates) {
+      const existing = latestBySubchat.get(state.subchatIndex);
+      if (!existing || state._creationTime > existing._creationTime) {
+        latestBySubchat.set(state.subchatIndex, state);
       }
-      subchats.push(subchat);
+    }
+
+    // Convert to array and filter to only include expected subchats
+    const subchats: Doc<"chatMessagesStorageState">[] = [];
+    for (let i = 0; i < chat.lastSubchatIndex + 1; i++) {
+      const subchat = latestBySubchat.get(i);
+      if (subchat) {
+        subchats.push(subchat);
+      }
     }
 
     return subchats.map((subchat) => ({

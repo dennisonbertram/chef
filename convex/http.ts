@@ -49,9 +49,19 @@ httpWithCors.route({
     const blob = await request.blob();
     const storageId = await ctx.storage.store(blob);
 
+    const normalizedSessionId = ctx.db.normalizeId("sessions", sessionId);
+    const normalizedChatId = ctx.db.normalizeId("chats", chatId);
+
+    if (!normalizedSessionId) {
+      throw new ConvexError("Invalid sessionId");
+    }
+    if (!normalizedChatId) {
+      throw new ConvexError("Invalid chatId");
+    }
+
     await ctx.runMutation(internal.snapshot.saveSnapshot, {
-      sessionId: sessionId as Id<"sessions">,
-      chatId: chatId as Id<"chats">,
+      sessionId: normalizedSessionId,
+      chatId: normalizedChatId,
       storageId,
     });
 
@@ -137,9 +147,20 @@ httpWithCors.route({
     if (formData.has("firstMessage")) {
       firstMessage = formData.get("firstMessage") as string;
     }
+
+    const normalizedSessionId = ctx.db.normalizeId("sessions", sessionId);
+    const normalizedChatId = ctx.db.normalizeId("chats", chatId);
+
+    if (!normalizedSessionId) {
+      throw new ConvexError("Invalid sessionId");
+    }
+    if (!normalizedChatId) {
+      throw new ConvexError("Invalid chatId");
+    }
+
     const maybeStorageStateId = await ctx.runMutation(internal.messages.updateStorageState, {
-      sessionId: sessionId as Id<"sessions">,
-      chatId: chatId as Id<"chats">,
+      sessionId: normalizedSessionId,
+      chatId: normalizedChatId,
       lastMessageRank: parseInt(lastMessageRank!),
       // Default to the first feature if not provided
       subchatIndex: parseInt(lastSubchatIndex ?? "0"),
@@ -285,8 +306,14 @@ httpWithCors.route({
 
     const storageId = await ctx.storage.store(imageBlob);
 
+    const normalizedSessionId = ctx.db.normalizeId("sessions", sessionId);
+
+    if (!normalizedSessionId) {
+      throw new ConvexError("Invalid sessionId");
+    }
+
     await ctx.runMutation(internal.socialShare.saveThumbnail, {
-      sessionId: sessionId as Id<"sessions">,
+      sessionId: normalizedSessionId,
       urlId,
       storageId,
     });

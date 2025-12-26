@@ -27,15 +27,18 @@ export const AssistantMessage = memo(function AssistantMessage({ message }: Assi
   return (
     <div className="w-full overflow-hidden text-sm">
       <div className="flex flex-col gap-2">
-        {message.parts.map((part, index) => (
-          <AssistantMessagePart
-            key={index}
-            part={part}
-            showUsageAnnotations={showUsageAnnotations}
-            partId={makePartId(message.id, index)}
-            parsedAnnotations={parsedAnnotations}
-          />
-        ))}
+        {message.parts.map((part, index) => {
+          const partId = makePartId(message.id, index);
+          return (
+            <AssistantMessagePart
+              key={partId}
+              part={part}
+              showUsageAnnotations={showUsageAnnotations}
+              partId={partId}
+              parsedAnnotations={parsedAnnotations}
+            />
+          );
+        })}
 
         {showUsageAnnotations &&
           displayModelAndUsage({

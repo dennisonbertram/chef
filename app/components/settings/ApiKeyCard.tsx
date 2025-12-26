@@ -392,6 +392,7 @@ function AlwaysUseKeyCheckbox(props: {
   return (
     <Tooltip
       tip={props.disabled ? "You cannot use this setting when you don't have any API keys configured." : undefined}
+      delayDuration={300}
     >
       <div className="flex items-center gap-2">
         <Checkbox
@@ -405,7 +406,7 @@ function AlwaysUseKeyCheckbox(props: {
         <label htmlFor="always-use-key" className="text-sm text-content-secondary">
           Always use my API keys
         </label>
-        <Tooltip tip="When unchecked, your API key will only be used if you've run out of tokens built into your Convex plan">
+        <Tooltip tip="When unchecked, your API key will only be used if you've run out of tokens built into your Convex plan" delayDuration={300}>
           <QuestionMarkCircledIcon />
         </Tooltip>
       </div>

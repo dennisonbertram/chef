@@ -1,7 +1,29 @@
 import { ConvexError, v } from "convex/values";
-import { action, mutation, query } from "./_generated/server";
+import { action, mutation, query, type MutationCtx } from "./_generated/server";
 import { apiKeyValidator } from "./schema";
 import { getMemberByConvexMemberIdQuery } from "./sessions";
+import { assertCurrentMember } from "./helpers";
+import type { Doc } from "./_generated/dataModel";
+
+/**
+ * Helper function to delete a specific field from a member's API key.
+ * This reduces duplication across the various deleteXApiKeyForCurrentMember mutations.
+ */
+async function deleteApiKeyField(
+  ctx: MutationCtx,
+  member: Doc<"convexMembers">,
+  fieldName: keyof NonNullable<Doc<"convexMembers">["apiKey"]>,
+) {
+  if (!member.apiKey) {
+    return;
+  }
+  await ctx.db.patch(member._id, {
+    apiKey: {
+      ...member.apiKey,
+      [fieldName]: undefined,
+    },
+  });
+}
 
 export const apiKeyForCurrentMember = query({
   args: {},
@@ -23,18 +45,8 @@ export const setApiKeyForCurrentMember = mutation({
   },
   returns: v.null(),
   handler: async (ctx, args) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-
-    const existingMember = await getMemberByConvexMemberIdQuery(ctx, identity).first();
-
-    if (!existingMember) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-
-    await ctx.db.patch(existingMember._id, { apiKey: args.apiKey });
+    const member = await assertCurrentMember(ctx);
+    await ctx.db.patch(member._id, { apiKey: args.apiKey });
   },
 });
 
@@ -42,18 +54,8 @@ export const deleteApiKeyForCurrentMember = mutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-
-    const existingMember = await getMemberByConvexMemberIdQuery(ctx, identity).first();
-
-    if (!existingMember) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-
-    await ctx.db.patch(existingMember._id, { apiKey: undefined });
+    const member = await assertCurrentMember(ctx);
+    await ctx.db.patch(member._id, { apiKey: undefined });
   },
 });
 
@@ -61,25 +63,8 @@ export const deleteAnthropicApiKeyForCurrentMember = mutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-
-    const existingMember = await getMemberByConvexMemberIdQuery(ctx, identity).first();
-
-    if (!existingMember) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-    if (!existingMember.apiKey) {
-      return;
-    }
-    await ctx.db.patch(existingMember._id, {
-      apiKey: {
-        ...existingMember.apiKey,
-        value: undefined,
-      },
-    });
+    const member = await assertCurrentMember(ctx);
+    await deleteApiKeyField(ctx, member, "value");
   },
 });
 
@@ -87,25 +72,8 @@ export const deleteOpenaiApiKeyForCurrentMember = mutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-
-    const existingMember = await getMemberByConvexMemberIdQuery(ctx, identity).first();
-
-    if (!existingMember) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-    if (!existingMember.apiKey) {
-      return;
-    }
-    await ctx.db.patch(existingMember._id, {
-      apiKey: {
-        ...existingMember.apiKey,
-        openai: undefined,
-      },
-    });
+    const member = await assertCurrentMember(ctx);
+    await deleteApiKeyField(ctx, member, "openai");
   },
 });
 
@@ -113,25 +81,8 @@ export const deleteXaiApiKeyForCurrentMember = mutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-
-    const existingMember = await getMemberByConvexMemberIdQuery(ctx, identity).first();
-
-    if (!existingMember) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-    if (!existingMember.apiKey) {
-      return;
-    }
-    await ctx.db.patch(existingMember._id, {
-      apiKey: {
-        ...existingMember.apiKey,
-        xai: undefined,
-      },
-    });
+    const member = await assertCurrentMember(ctx);
+    await deleteApiKeyField(ctx, member, "xai");
   },
 });
 
@@ -139,25 +90,8 @@ export const deleteGoogleApiKeyForCurrentMember = mutation({
   args: {},
   returns: v.null(),
   handler: async (ctx) => {
-    const identity = await ctx.auth.getUserIdentity();
-    if (!identity) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-
-    const existingMember = await getMemberByConvexMemberIdQuery(ctx, identity).first();
-
-    if (!existingMember) {
-      throw new ConvexError({ code: "NotAuthorized", message: "Unauthorized" });
-    }
-    if (!existingMember.apiKey) {
-      return;
-    }
-    await ctx.db.patch(existingMember._id, {
-      apiKey: {
-        ...existingMember.apiKey,
-        google: undefined,
-      },
-    });
+    const member = await assertCurrentMember(ctx);
+    await deleteApiKeyField(ctx, member, "google");
   },
 });
 

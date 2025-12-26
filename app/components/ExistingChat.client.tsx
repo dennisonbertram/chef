@@ -10,6 +10,7 @@ import { useReloadMessages } from '~/lib/stores/startup/reloadMessages';
 import { useSplines } from '~/lib/splines';
 import { UserProvider } from '~/components/UserProvider';
 import { Toaster } from '~/components/ui/Toaster';
+import { ErrorBoundary } from '~/components/ui/ErrorBoundary';
 
 export function ExistingChat({ chatId }: { chatId: string }) {
   // Fill in the chatID store from props early in app initialization. If this
@@ -85,15 +86,17 @@ function ExistingChatWrapper({ chatId }: { chatId: string }) {
     <>
       {loading && <Loading message={easterEgg ?? loading} />}
       {!loading && (
-        <Chat
-          initialMessages={initialMessages!}
-          partCache={reloadState!.partCache}
-          storeMessageHistory={storeMessageHistory}
-          initializeChat={initializeChat}
-          isReload={true}
-          hadSuccessfulDeploy={!!hadSuccessfulDeploy}
-          subchats={subchats}
-        />
+        <ErrorBoundary>
+          <Chat
+            initialMessages={initialMessages!}
+            partCache={reloadState!.partCache}
+            storeMessageHistory={storeMessageHistory}
+            initializeChat={initializeChat}
+            isReload={true}
+            hadSuccessfulDeploy={!!hadSuccessfulDeploy}
+            subchats={subchats}
+          />
+        </ErrorBoundary>
       )}
     </>
   );

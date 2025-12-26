@@ -56,7 +56,7 @@ export default defineConfig((config) => {
       target: 'esnext',
       // our source isn't very secret, but this does make it very important not to harcode secrets:
       // sourcemaps may include backend code!
-      sourcemap: true,
+      sourcemap: process.env.VERCEL_ENV !== 'production',
       rollupOptions: {
         output: {
           format: 'esm',

@@ -28,6 +28,7 @@ import { SubchatLimitNudge } from './SubchatLimitNudge';
 import { useMutation } from 'convex/react';
 import { api } from '@convex/_generated/api';
 import { subchatIndexStore, useIsSubchatLoaded } from '~/lib/stores/subchats';
+import { ErrorBoundary } from '~/components/ui/ErrorBoundary';
 
 interface BaseChatProps {
   // Refs
@@ -194,14 +195,16 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
                           transition={{ duration: 0.3, ease: 'easeInOut' }}
                           className="mx-auto flex w-full max-w-chat flex-1 flex-col"
                         >
-                          <Messages
-                            ref={messageRef}
-                            className="z-[1] mx-auto flex w-full max-w-chat flex-1 flex-col gap-4 pb-6"
-                            messages={messages}
-                            isStreaming={isStreaming}
-                            onRewindToMessage={onRewindToMessage}
-                            subchatsLength={subchats?.length}
-                          />
+                          <ErrorBoundary>
+                            <Messages
+                              ref={messageRef}
+                              className="z-[1] mx-auto flex w-full max-w-chat flex-1 flex-col gap-4 pb-6"
+                              messages={messages}
+                              isStreaming={isStreaming}
+                              onRewindToMessage={onRewindToMessage}
+                              subchatsLength={subchats?.length}
+                            />
+                          </ErrorBoundary>
                         </motion.div>
                       </AnimatePresence>
                     )}
@@ -314,11 +317,13 @@ export const BaseChat = React.forwardRef<HTMLDivElement, BaseChatProps>(
               )}
               {!chatStarted && <Landing />}
             </div>
-            <Workbench
-              chatStarted={chatStarted}
-              isStreaming={isStreaming}
-              terminalInitializationOptions={terminalInitializationOptions}
-            />
+            <ErrorBoundary>
+              <Workbench
+                chatStarted={chatStarted}
+                isStreaming={isStreaming}
+                terminalInitializationOptions={terminalInitializationOptions}
+              />
+            </ErrorBoundary>
           </div>
           {!chatStarted && (
             <footer

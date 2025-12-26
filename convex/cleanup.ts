@@ -35,7 +35,7 @@ export const deleteDebugFilesForInactiveChats = internalMutation({
       if (storageState._creationTime < Date.now() - 1000 * 60 * 60 * 24 * daysInactive) {
         const lastActiveDate = new Date(storageState._creationTime).toISOString();
         if (forReal) {
-          ctx.storage.delete(doc.promptCoreMessagesStorageId);
+          await ctx.storage.delete(doc.promptCoreMessagesStorageId);
           await ctx.db.delete(doc._id);
           console.log(`Deleted debug file for chat ${doc.chatId} last active at ${lastActiveDate}`);
         } else {

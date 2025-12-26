@@ -7,6 +7,7 @@ import { setPageLoadChatId } from '~/lib/stores/chatId';
 import type { Message } from '@ai-sdk/react';
 import type { PartCache } from '~/lib/hooks/useMessageParser';
 import { UserProvider } from '~/components/UserProvider';
+import { ErrorBoundary } from '~/components/ui/ErrorBoundary';
 
 export function Homepage() {
   // Set up a temporary chat ID early in app initialization. We'll
@@ -31,15 +32,17 @@ const ChatWrapper = ({ initialId }: { initialId: string }) => {
   const partCache = useRef<PartCache>(new Map());
   const { storeMessageHistory, initializeChat, initialMessages, subchats } = useConvexChatHomepage(initialId);
   return (
-    <Chat
-      initialMessages={initialMessages ?? emptyList}
-      partCache={partCache.current}
-      storeMessageHistory={storeMessageHistory}
-      initializeChat={initializeChat}
-      isReload={false}
-      hadSuccessfulDeploy={false}
-      subchats={subchats}
-    />
+    <ErrorBoundary>
+      <Chat
+        initialMessages={initialMessages ?? emptyList}
+        partCache={partCache.current}
+        storeMessageHistory={storeMessageHistory}
+        initializeChat={initializeChat}
+        isReload={false}
+        hadSuccessfulDeploy={false}
+        subchats={subchats}
+      />
+    </ErrorBoundary>
   );
 };
 
