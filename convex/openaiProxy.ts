@@ -27,65 +27,73 @@ export const openaiProxy = httpAction(async (ctx, req) => {
   }
 
   const url = new URL(req.url);
-  if (url.pathname != "/openai-proxy/chat/completions") {
+  if (url.pathname !== "/openai-proxy/chat/completions") {
     return new Response("Only the /chat/completions API is supported", { status: 400 });
   }
 
-  let body: any;
+  let body: unknown;
   try {
     body = await req.json();
   } catch (_error) {
     return new Response("Invalid request body", { status: 400 });
   }
-  if (!ALLOWED_MODELS.includes(body.model)) {
+
+  // Validate body structure
+  if (typeof body !== "object" || body === null) {
+    return new Response("Request body must be an object", { status: 400 });
+  }
+
+  const requestBody = body as Record<string, unknown>;
+
+  if (typeof requestBody.model !== "string" || !ALLOWED_MODELS.includes(requestBody.model)) {
     return new Response("Only gpt-4o-mini and gpt-4.1-nano are supported", { status: 400 });
   }
 
-  if (body.max_completion_tokens && body.max_completion_tokens > 16384) {
+  if (requestBody.max_completion_tokens && typeof requestBody.max_completion_tokens === "number" && requestBody.max_completion_tokens > 16384) {
     return new Response("max_completion_tokens must be <= 16384", { status: 400 });
   }
-  if (body.max_tokens && body.max_tokens > 16384) {
+  if (requestBody.max_tokens && typeof requestBody.max_tokens === "number" && requestBody.max_tokens > 16384) {
     return new Response("max_tokens must be <= 16384", { status: 400 });
   }
-  if (body.service_tier !== undefined) {
+  if (requestBody.service_tier !== undefined) {
     return new Response("service_tier is not supported", { status: 400 });
   }
-  if (body.store !== undefined) {
+  if (requestBody.store !== undefined) {
     return new Response("store is not supported", { status: 400 });
   }
-  if (body.web_search_options !== undefined) {
+  if (requestBody.web_search_options !== undefined) {
     return new Response("web_search_options is not supported", { status: 400 });
   }
   // Pin allowed fields from https://platform.openai.com/docs/api-reference/chat/create on 2025-04-14.
   const proxiedBody = {
-    messages: body.messages,
-    model: body.model,
-    audio: body.audio,
-    frequency_penalty: body.frequency_penalty,
-    function_call: body.function_call,
-    functions: body.functions,
-    logit_bias: body.logit_bias,
-    logprobs: body.logprobs,
-    max_completion_tokens: body.max_completion_tokens,
-    max_tokens: body.max_tokens,
-    metadata: body.metadata,
-    modalities: body.modalities,
-    n: body.n,
-    parallel_tool_calls: body.parallel_tool_calls,
-    prediction: body.prediction,
-    presence_penalty: body.presence_penalty,
-    reasoning_effort: body.reasoning_effort,
-    response_format: body.response_format,
-    seed: body.seed,
-    stop: body.stop,
-    stream: body.stream,
-    stream_options: body.stream_options,
-    temperature: body.temperature,
-    tool_choice: body.tool_choice,
-    tools: body.tools,
-    top_logprobs: body.top_logprobs,
-    top_p: body.top_p,
-    user: body.user,
+    messages: requestBody.messages,
+    model: requestBody.model,
+    audio: requestBody.audio,
+    frequency_penalty: requestBody.frequency_penalty,
+    function_call: requestBody.function_call,
+    functions: requestBody.functions,
+    logit_bias: requestBody.logit_bias,
+    logprobs: requestBody.logprobs,
+    max_completion_tokens: requestBody.max_completion_tokens,
+    max_tokens: requestBody.max_tokens,
+    metadata: requestBody.metadata,
+    modalities: requestBody.modalities,
+    n: requestBody.n,
+    parallel_tool_calls: requestBody.parallel_tool_calls,
+    prediction: requestBody.prediction,
+    presence_penalty: requestBody.presence_penalty,
+    reasoning_effort: requestBody.reasoning_effort,
+    response_format: requestBody.response_format,
+    seed: requestBody.seed,
+    stop: requestBody.stop,
+    stream: requestBody.stream,
+    stream_options: requestBody.stream_options,
+    temperature: requestBody.temperature,
+    tool_choice: requestBody.tool_choice,
+    tools: requestBody.tools,
+    top_logprobs: requestBody.top_logprobs,
+    top_p: requestBody.top_p,
+    user: requestBody.user,
   };
   const response = await fetch("https://api.openai.com/v1/chat/completions", {
     method: "POST",
@@ -174,5 +182,5 @@ function includedRequests() {
 
 function openaiProxyEnabled() {
   const fromEnv = process.env.OPENAI_PROXY_ENABLED;
-  return fromEnv && fromEnv == "1";
+  return fromEnv && fromEnv === "1";
 }

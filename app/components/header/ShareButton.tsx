@@ -354,7 +354,7 @@ export function ShareButton() {
                       <Button variant="neutral" onClick={handleCreateSnapshot}>
                         Create Point-In-Time Snapshot
                       </Button>
-                      <Tooltip tip="Create a link to a specific version of your project that others can clone, including all chat history but without database contents. This can be useful for support tickets.">
+                      <Tooltip tip="Create a link to a specific version of your project that others can clone, including all chat history but without database contents. This can be useful for support tickets." delayDuration={300}>
                         <InfoCircledIcon className="size-4" />
                       </Tooltip>
                     </div>

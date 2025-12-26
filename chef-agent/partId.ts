@@ -12,5 +12,5 @@ export function makeMessageId(id: string): MessageId {
 
 export function parsePartId(partId: PartId): { messageId: MessageId; index: number } {
   const [messageId, index] = partId.split('-');
-  return { messageId: makeMessageId(messageId), index: parseInt(index) };
+  return { messageId: makeMessageId(messageId), index: parseInt(index, 10) };
 }

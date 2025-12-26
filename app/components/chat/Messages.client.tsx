@@ -1,5 +1,5 @@
 import type { Message } from 'ai';
-import { Fragment, useCallback, useState } from 'react';
+import { Fragment, useCallback, useEffect, useState } from 'react';
 import { classNames } from '~/utils/classNames';
 import { AssistantMessage } from './AssistantMessage';
 import { UserMessage } from './UserMessage';
@@ -42,6 +42,21 @@ export const Messages = forwardRef<HTMLDivElement, MessagesProps>(function Messa
   const profile = useStore(profileStore);
   const earliestRewindableMessageRank = useEarliestRewindableMessageRank();
   const lastSubchatIndex = subchatsLength ? subchatsLength - 1 : undefined;
+
+  // Handle Escape key to close modal
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape' && isModalOpen) {
+        setIsModalOpen(false);
+        setSelectedMessageIndex(null);
+      }
+    };
+
+    if (isModalOpen) {
+      window.addEventListener('keydown', handleKeyDown);
+      return () => window.removeEventListener('keydown', handleKeyDown);
+    }
+  }, [isModalOpen]);
 
   return (
     <div id={id} className={className} ref={ref}>
@@ -93,12 +108,12 @@ export const Messages = forwardRef<HTMLDivElement, MessagesProps>(function Messa
           const isHidden = annotations?.includes('hidden');
 
           if (isHidden) {
-            return <Fragment key={index} />;
+            return <Fragment key={message.id} />;
           }
 
           return (
             <div
-              key={index}
+              key={message.id}
               className={classNames(
                 'flex gap-4 p-4 w-full rounded-[calc(0.75rem-1px)] relative border border-neutral-200 dark:border-neutral-700',
                 {
@@ -111,7 +126,7 @@ export const Messages = forwardRef<HTMLDivElement, MessagesProps>(function Messa
                   {profile?.avatar ? (
                     <img
                       src={profile.avatar}
-                      alt={profile?.username || 'User'}
+                      alt={profile?.username ? `${profile.username}'s avatar` : 'User avatar'}
                       className="size-full object-cover"
                       loading="eager"
                       decoding="sync"

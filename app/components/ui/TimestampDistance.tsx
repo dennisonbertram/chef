@@ -13,7 +13,7 @@ export function TimestampDistance({
   className?: string;
 }) {
   return (
-    <Tooltip tip={date.toLocaleString()}>
+    <Tooltip tip={date.toLocaleString()} delayDuration={300}>
       <div className={cn('text-xs text-content-secondary', className)}>
         {`${prefix} ${formatDistanceToNow(date, {
           addSuffix: true,

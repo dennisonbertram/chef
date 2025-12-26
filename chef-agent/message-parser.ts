@@ -56,6 +56,7 @@ interface MessageState {
 
 export class StreamingMessageParser {
   #messages = new Map<string, MessageState>();
+  #regexCache = new Map<string, RegExp>();
 
   constructor(private _options: StreamingMessageParserOptions = {}) {}
 
@@ -326,7 +327,13 @@ export class StreamingMessageParser {
   }
 
   #extractAttribute(tag: string, attributeName: string): string | undefined {
-    const match = tag.match(new RegExp(`${attributeName}="([^"]*)"`, 'i'));
+    // Cache compiled regexes to avoid recreating them on every call
+    let regex = this.#regexCache.get(attributeName);
+    if (!regex) {
+      regex = new RegExp(`${attributeName}="([^"]*)"`, 'i');
+      this.#regexCache.set(attributeName, regex);
+    }
+    const match = tag.match(regex);
     return match ? match[1] : undefined;
   }
 }

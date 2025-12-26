@@ -194,8 +194,11 @@ const ShowInner: FC<ShowInnerProps> = ({ share, className }) => {
             src={share.deployedUrl}
             className="size-full min-h-[300px] border-none"
             title="App preview"
+            // Note: allow-same-origin is needed for iframe to access its own origin cookies/storage
+            // and interact with deployed apps properly. This is safe because we only load
+            // user-deployed apps which are on separate domains from chef.convex.dev
             sandbox="allow-scripts allow-forms allow-same-origin"
-            allow="camera; microphone"
+            // Removed camera/microphone permissions - users can grant these manually if needed
             referrerPolicy="no-referrer"
           />
         ) : (

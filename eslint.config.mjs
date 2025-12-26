@@ -119,6 +119,8 @@ export default [
       ],
       // Don't allow direct process.env usage
       'local/no-direct-process-env': 'error',
+      // Warn about console.log statements (allow console.error and console.warn)
+      'no-console': ['warn', { allow: ['warn', 'error'] }],
     },
     settings: {
       react: {

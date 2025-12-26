@@ -177,11 +177,24 @@ export async function cloneShow(
   };
   const clonedChatId = await ctx.db.insert("chats", clonedChat);
 
+  // Batch query all subchat storage states at once to avoid N+1 queries
+  const allStorageStates = await ctx.db
+    .query("chatMessagesStorageState")
+    .withIndex("byChatId", (q) => q.eq("chatId", parentChat._id))
+    .collect();
+
+  // Group by subchatIndex and get the latest for each
+  const latestBySubchat = new Map<number, typeof allStorageStates[0]>();
+  for (const state of allStorageStates) {
+    const existing = latestBySubchat.get(state.subchatIndex);
+    if (!existing || state._creationTime > existing._creationTime) {
+      latestBySubchat.set(state.subchatIndex, state);
+    }
+  }
+
+  // Insert storage states for all subchats
   for (let i = 0; i < parentChat.lastSubchatIndex + 1; i++) {
-    const storageState = await getLatestChatMessageStorageState(ctx, {
-      _id: parentChat._id,
-      subchatIndex: i,
-    });
+    const storageState = latestBySubchat.get(i);
     if (storageState) {
       await ctx.db.insert("chatMessagesStorageState", {
         chatId: clonedChatId,
@@ -255,11 +268,24 @@ export const clone = mutation({
       });
     }
     // We clone all of the subchats except the last one, which is the current subchat
+    // Batch query all subchat storage states at once to avoid N+1 queries
+    const allStorageStates = await ctx.db
+      .query("chatMessagesStorageState")
+      .withIndex("byChatId", (q) => q.eq("chatId", parentChat._id))
+      .collect();
+
+    // Group by subchatIndex and get the latest for each
+    const latestBySubchat = new Map<number, typeof allStorageStates[0]>();
+    for (const state of allStorageStates) {
+      const existing = latestBySubchat.get(state.subchatIndex);
+      if (!existing || state._creationTime > existing._creationTime) {
+        latestBySubchat.set(state.subchatIndex, state);
+      }
+    }
+
+    // Insert storage states for all subchats except the last one
     for (let i = 0; i < getShare.lastSubchatIndex; i++) {
-      const storageState = await getLatestChatMessageStorageState(ctx, {
-        _id: parentChat._id,
-        subchatIndex: i,
-      });
+      const storageState = latestBySubchat.get(i);
       if (storageState) {
         await ctx.db.insert("chatMessagesStorageState", {
           chatId: clonedChatId,

@@ -309,31 +309,47 @@ export const MessageInput = memo(function MessageInput({
               >
                 <div className="ml-3 flex items-center gap-1">
                   <h2 className="text-sm font-bold">Use a recipe</h2>
-                  <Tooltip tip="Recipes are Chef prompts that add powerful full-stack features to your app." side="top">
+                  <Tooltip tip="Recipes are Chef prompts that add powerful full-stack features to your app." side="top" delayDuration={300}>
                     <span className="cursor-help text-content-tertiary">
                       <InformationCircleIcon className="size-4" />
                     </span>
                   </Tooltip>
                 </div>
-                <MenuItemComponent action={() => insertTemplate('Make a collaborative text editor that ...')}>
+                <MenuItemComponent
+                  action={() => insertTemplate('Make a collaborative text editor that ...')}
+                  aria-label="Insert collaborative text editor template"
+                  role="menuitem"
+                >
                   <div className="flex w-full items-center gap-2">
                     <PencilSquareIcon className="size-4 text-content-secondary" />
                     Make a collaborative text editor
                   </div>
                 </MenuItemComponent>
-                <MenuItemComponent action={() => insertTemplate('Add AI chat to ...')}>
+                <MenuItemComponent
+                  action={() => insertTemplate('Add AI chat to ...')}
+                  aria-label="Insert AI chat template"
+                  role="menuitem"
+                >
                   <div className="flex w-full items-center gap-2">
                     <ChatBubbleLeftIcon className="size-4 text-content-secondary" />
                     Add AI chat
                   </div>
                 </MenuItemComponent>
-                <MenuItemComponent action={() => insertTemplate('Add file upload to ...')}>
+                <MenuItemComponent
+                  action={() => insertTemplate('Add file upload to ...')}
+                  aria-label="Insert file upload template"
+                  role="menuitem"
+                >
                   <div className="flex w-full items-center gap-2">
                     <DocumentArrowUpIcon className="size-4 text-content-secondary" />
                     Add file upload
                   </div>
                 </MenuItemComponent>
-                <MenuItemComponent action={() => insertTemplate('Add full text search to ...')}>
+                <MenuItemComponent
+                  action={() => insertTemplate('Add full text search to ...')}
+                  aria-label="Insert full text search template"
+                  role="menuitem"
+                >
                   <div className="flex w-full items-center gap-2">
                     <MagnifyingGlassIcon className="size-4 text-content-secondary" />
                     Add full text search
@@ -575,7 +591,7 @@ const HighlightTooltip = memo(function HighlightTooltip({
         left,
       }}
     >
-      <Tooltip className="absolute inset-0" tip={tip}>
+      <Tooltip className="absolute inset-0" tip={tip} delayDuration={300}>
         {null}
       </Tooltip>
     </div>
@@ -595,6 +611,7 @@ const CharacterWarning = memo(function CharacterWarning() {
     <Tooltip
       tip="Chef performs better with shorter prompts. Consider making your prompt more concise or breaking it into smaller chunks."
       side="bottom"
+      delayDuration={300}
     >
       <div className="flex cursor-help items-center text-xs text-content-warning">
         <ExclamationTriangleIcon className="mr-1 size-4" />

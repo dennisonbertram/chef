@@ -70,7 +70,7 @@ export class ChatContextManager {
     let collapsedMessages = false;
     if (messages[messages.length - 1].role === 'user') {
       const [messageIndex, partIndex] = this.messagePartCutoff(messages, maxCollapsedMessagesSize);
-      if (messageIndex == this.messageIndex && partIndex == this.partIndex) {
+      if (messageIndex === this.messageIndex && partIndex === this.partIndex) {
         return { messages, collapsedMessages };
       }
       if (messageIndex >= this.messageIndex && partIndex >= this.partIndex) {
@@ -263,7 +263,7 @@ export class ChatContextManager {
 
     // Check if we are going to collapse messages, if so, send new files
     const [messageIndex, partIndex] = this.messagePartCutoff(messages, maxCollapsedMessagesSize);
-    if (messageIndex != this.messageIndex || partIndex != this.partIndex) {
+    if (messageIndex !== this.messageIndex || partIndex !== this.partIndex) {
       return true;
     }
 
@@ -328,8 +328,8 @@ export class ChatContextManager {
         }
       }
       if (
-        part.type == 'tool-invocation' &&
-        part.toolInvocation.toolName == 'view' &&
+        part.type === 'tool-invocation' &&
+        part.toolInvocation.toolName === 'view' &&
         part.toolInvocation.state !== 'partial-call'
       ) {
         const args = loggingSafeParse(viewParameters, part.toolInvocation.args);
@@ -338,8 +338,8 @@ export class ChatContextManager {
         }
       }
       if (
-        part.type == 'tool-invocation' &&
-        part.toolInvocation.toolName == 'edit' &&
+        part.type === 'tool-invocation' &&
+        part.toolInvocation.toolName === 'edit' &&
         part.toolInvocation.state !== 'partial-call'
       ) {
         const args = loggingSafeParse(editToolParameters, part.toolInvocation.args);

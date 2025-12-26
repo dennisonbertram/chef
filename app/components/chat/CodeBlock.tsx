@@ -30,7 +30,9 @@ export const CodeBlock = memo(function CodeBlock({
       return;
     }
 
-    navigator.clipboard.writeText(code);
+    navigator.clipboard.writeText(code).catch((err) => {
+      logger.warn('Failed to copy to clipboard:', err);
+    });
 
     setCopied(true);
 

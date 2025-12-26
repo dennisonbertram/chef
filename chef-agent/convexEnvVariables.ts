@@ -18,27 +18,34 @@ export async function queryEnvVariableWithRetries(project: ConvexProject, name: 
 }
 
 async function queryEnvVariable(project: ConvexProject, name: string): Promise<string | null> {
-  const response = await fetch(`${project.deploymentUrl}/api/query`, {
-    method: 'POST',
-    body: JSON.stringify({
-      path: '_system/cli/queryEnvironmentVariables:get',
-      format: 'convex_encoded_json',
-      args: [{ name }],
-    }),
-    headers: {
-      'Content-Type': 'application/json',
-      Authorization: `Convex ${project.token}`,
-    },
-  });
-  if (!response.ok) {
-    throw new Error('Failed to query environment variables');
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 10000);
+  try {
+    const response = await fetch(`${project.deploymentUrl}/api/query`, {
+      method: 'POST',
+      body: JSON.stringify({
+        path: '_system/cli/queryEnvironmentVariables:get',
+        format: 'convex_encoded_json',
+        args: [{ name }],
+      }),
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Convex ${project.token}`,
+      },
+      signal: controller.signal,
+    });
+    if (!response.ok) {
+      throw new Error('Failed to query environment variables');
+    }
+    const respJSON: any = await response.json();
+    if (respJSON.status !== 'success') {
+      throw new Error(`Failed to query environment variables: ${JSON.stringify(respJSON)}`);
+    }
+    const udfResult = respJSON.value;
+    return udfResult && udfResult.value;
+  } finally {
+    clearTimeout(timeout);
   }
-  const respJSON: any = await response.json();
-  if (respJSON.status !== 'success') {
-    throw new Error(`Failed to query environment variables: ${JSON.stringify(respJSON)}`);
-  }
-  const udfResult = respJSON.value;
-  return udfResult && udfResult.value;
 }
 
 export async function setEnvVariablesWithRetries(project: ConvexProject, values: Record<string, string>) {
